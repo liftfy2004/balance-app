@@ -137,60 +137,64 @@ export default function ScanPage() {
 
     setQueue((prev) => [...newItems, ...prev]);
 
-    for (let i = 0; i < fileArray.length; i++) {
-      const file = fileArray[i];
-      const itemId = newItems[i].id;
-      try {
-        const { base64, mimeType } = await fileToBase64(file);
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (geminiKeyOverride) headers['x-gemini-api-key'] = geminiKeyOverride;
+    await Promise.all(
+      fileArray.map(async (file, i) => {
+        const itemId = newItems[i].id;
+        try {
+          const { base64, mimeType } = await fileToBase64(file);
+          const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (geminiKeyOverride) headers['x-gemini-api-key'] = geminiKeyOverride;
 
-        const res = await fetch('/api/parse-slip', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ imageBase64: base64, mimeType }),
-        });
+          const res = await fetch('/api/parse-slip', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ imageBase64: base64, mimeType }),
+          });
 
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'อ่านสลิปไม่สำเร็จ');
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'อ่านสลิปไม่สำเร็จ');
 
-        const parsed = data as ParsedSlipResult;
-        const refNorm = parsed.ref_no?.trim().toLowerCase();
-        const isDuplicate = Boolean(refNorm && existingRefs.has(refNorm));
+          const parsed = data as ParsedSlipResult;
+          const refNorm = parsed.ref_no?.trim().toLowerCase();
+          const isDuplicate = Boolean(refNorm && existingRefs.has(refNorm));
 
-        setQueue((prev) =>
-          prev.map((q) =>
-            q.id === itemId
-              ? {
-                  ...q,
-                  status: 'ready',
-                  type: parsed.type_guess || 'expense',
-                  amount: parsed.amount != null && !Number.isNaN(parsed.amount) ? String(parsed.amount) : '',
-                  date: parsed.date || q.date,
-                  time: parsed.time || q.time,
-                  merchant: parsed.merchant || '',
-                  bank_name: parsed.bank_name || '',
-                  ref_no: parsed.ref_no || '',
-                  note: parsed.note || '',
-                  isDuplicate,
-                }
-              : q
-          )
-        );
-      } catch (err) {
-        setQueue((prev) =>
-          prev.map((q) =>
-            q.id === itemId
-              ? {
-                  ...q,
-                  status: 'error',
-                  errorMsg: err instanceof Error ? err.message : 'อ่านสลิปไม่สำเร็จ',
-                }
-              : q
-          )
-        );
-      }
-    }
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === itemId
+                ? {
+                    ...q,
+                    status: 'ready',
+                    type: parsed.type_guess || 'expense',
+                    amount:
+                      parsed.amount != null && !Number.isNaN(parsed.amount)
+                        ? String(parsed.amount)
+                        : '',
+                    date: parsed.date || q.date,
+                    time: parsed.time || q.time,
+                    merchant: parsed.merchant || '',
+                    bank_name: parsed.bank_name || '',
+                    ref_no: parsed.ref_no || '',
+                    note: parsed.note || '',
+                    isDuplicate,
+                  }
+                : q
+            )
+          );
+        } catch (err) {
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === itemId
+                ? {
+                    ...q,
+                    status: 'error',
+                    errorMsg: err instanceof Error ? err.message : 'อ่านสลิปไม่สำเร็จ',
+                  }
+                : q
+            )
+          );
+        }
+      })
+    );
 
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
