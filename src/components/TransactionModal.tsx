@@ -5,7 +5,7 @@ import { X, Check, Trash2, Delete, Loader2, Plus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useData } from './DataProvider';
 import { useToast } from './Toast';
-import { EmojiPicker } from './EmojiPicker';
+import { EmojiPicker, IconValue } from './EmojiPicker';
 import { cn, toLocalDateInput, toLocalTimeInput } from '@/lib/format';
 import { COLOR_PALETTE, type Transaction, type TransactionType } from '@/lib/types';
 
@@ -391,10 +391,10 @@ export function TransactionModal({
                     )}
                   >
                     <span
-                      className="flex h-11 w-11 items-center justify-center rounded-2xl text-2xl"
+                      className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl text-2xl"
                       style={{ backgroundColor: `${cat.color}20` }}
                     >
-                      {cat.icon}
+                      <IconValue icon={cat.icon} />
                     </span>
                     <span className="line-clamp-2 text-[11px] font-medium leading-tight">
                       {cat.name}

@@ -29,7 +29,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
-import { EmojiPicker } from '@/components/EmojiPicker';
+import { EmojiPicker, IconValue } from '@/components/EmojiPicker';
 import { useData } from '@/components/DataProvider';
 import { useToast } from '@/components/Toast';
 import { createClient } from '@/lib/supabase/client';
@@ -113,10 +113,10 @@ function SortableCategoryRow({
           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-lg"
+            className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl text-lg"
             style={{ backgroundColor: `${cat.color}22` }}
           >
-            {cat.icon}
+            <IconValue icon={cat.icon} />
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{cat.name}</p>

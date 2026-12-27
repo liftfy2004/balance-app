@@ -15,7 +15,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
-import { ACCOUNT_EMOJIS, EmojiPicker } from '@/components/EmojiPicker';
+import { ACCOUNT_EMOJIS, EmojiPicker, IconValue } from '@/components/EmojiPicker';
 import { useData } from '@/components/DataProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import { useToast } from '@/components/Toast';
@@ -185,10 +185,10 @@ export default function SettingsPage() {
                 className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3"
               >
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl text-xl"
                   style={{ backgroundColor: `${acc.color}22` }}
                 >
-                  {acc.icon}
+                  <IconValue icon={acc.icon} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{acc.name}</p>

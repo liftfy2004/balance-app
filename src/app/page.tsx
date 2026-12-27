@@ -34,6 +34,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { IconValue } from '@/components/EmojiPicker';
 import { TransactionModal } from '@/components/TransactionModal';
 import { CustomGroupModal } from '@/components/CustomGroupModal';
 import { useData } from '@/components/DataProvider';
@@ -331,8 +332,8 @@ export default function DashboardPage() {
                   : 'bg-white/10 hover:bg-white/20'
               )}
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 text-lg shadow-sm">
-                {acc.icon}
+              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white/90 text-lg shadow-sm">
+                <IconValue icon={acc.icon} />
               </span>
               <span className="w-full truncate text-center text-[10px] font-semibold text-white">
                 {acc.name}
