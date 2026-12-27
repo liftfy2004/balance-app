@@ -106,8 +106,13 @@ export default function SettingsPage() {
       }
       await refreshAll();
       setModalOpen(false);
-    } catch {
-      showToast('บันทึกบัญชีไม่สำเร็จ', 'error');
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: unknown }).message)
+          : 'ไม่ทราบสาเหตุ';
+      console.error('Save account error:', err);
+      showToast(`บันทึกบัญชีไม่สำเร็จ: ${msg}`, 'error');
     } finally {
       setSaving(false);
     }
