@@ -287,53 +287,76 @@ export default function DashboardPage() {
         <div className="flex items-center gap-1.5">
           <button
             onClick={handleExport}
-            className="flex h-9 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 text-xs font-medium"
+            className="flex h-9 items-center gap-1 rounded-full bg-white/20 px-3 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/30"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Excel</span>
           </button>
           <button
             onClick={() => setTxModalOpen(true)}
-            className="flex h-9 items-center gap-1 rounded-full bg-emerald-500 px-3 text-xs font-semibold text-white"
+            className="flex h-9 items-center gap-1 rounded-full bg-white px-3.5 text-xs font-bold text-[#e9538c] shadow-sm transition active:scale-95"
           >
             <Plus className="h-4 w-4" />
             <span>จด</span>
           </button>
         </div>
       }
-    >
-      <div className="space-y-4">
-        {/* Account switcher pills */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
+      headerContent={
+        <div className="flex gap-2.5 overflow-x-auto pb-1 pt-1">
           <button
             onClick={() => setSelectedAccountId('all')}
             className={cn(
-              'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
+              'flex w-16 shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 transition',
               selectedAccountId === 'all'
-                ? 'border-emerald-500 bg-emerald-500 text-white'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
+                ? 'bg-white/28 ring-2 ring-white/70'
+                : 'bg-white/10 hover:bg-white/20'
             )}
           >
-            🌐 รวมทุกบัญชี
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 text-lg shadow-sm">
+              🌐
+            </span>
+            <span className="w-full truncate text-center text-[10px] font-semibold text-white">
+              ทั้งหมด
+            </span>
           </button>
+
           {accounts.map((acc) => (
             <button
               key={acc.id}
               onClick={() => setSelectedAccountId(acc.id)}
               className={cn(
-                'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
+                'flex w-16 shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 transition',
                 selectedAccountId === acc.id
-                  ? 'border-emerald-500 bg-emerald-500 text-white'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
+                  ? 'bg-white/28 ring-2 ring-white/70'
+                  : 'bg-white/10 hover:bg-white/20'
               )}
             >
-              {acc.icon} {acc.name}
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 text-lg shadow-sm">
+                {acc.icon}
+              </span>
+              <span className="w-full truncate text-center text-[10px] font-semibold text-white">
+                {acc.name}
+              </span>
             </button>
           ))}
-        </div>
 
+          <a
+            href="/settings"
+            className="flex w-16 shrink-0 flex-col items-center gap-1.5 rounded-2xl bg-white/10 p-2 transition hover:bg-white/20"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-dashed border-white/70 bg-white/10 text-white">
+              <Plus className="h-5 w-5" />
+            </span>
+            <span className="w-full truncate text-center text-[10px] font-semibold text-white">
+              เพิ่มบัญชี
+            </span>
+          </a>
+        </div>
+      }
+    >
+      <div className="space-y-4">
         {/* Period switcher */}
-        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3">
+        <div className="soft-card rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3">
           <div className="grid grid-cols-4 gap-1 rounded-xl bg-[var(--surface-muted)] p-1">
             {([
               ['day', 'รายวัน'],
@@ -390,36 +413,57 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Total balance hero + KPI Cards */}
-        <div className="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white shadow-lg shadow-emerald-500/20">
-          <p className="text-xs font-medium text-emerald-100">
-            {selectedAccountId === 'all' ? 'ยอดคงเหลือรวมทุกบัญชี' : 'ยอดคงเหลือบัญชีนี้'}
-          </p>
-          <p className="mt-1 text-3xl font-bold tracking-tight">
+        {/* Total balance hero + KPI Cards (soft card style matching reference) */}
+        <div className="soft-card rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--accent)]">
+              {selectedAccountId === 'all' ? '🌐 รวมทุกบัญชี' : '💳 บัญชีที่เลือก'}
+            </span>
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+              {periodLabel}
+            </span>
+          </div>
+          <p
+            className={cn(
+              'mt-2.5 text-3xl font-extrabold tracking-tight',
+              totalBalanceAll >= 0 ? 'text-emerald-500' : 'text-rose-500'
+            )}
+          >
             {formatTHB(totalBalanceAll)}
           </p>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-2xl bg-white/15 p-2.5 backdrop-blur-sm">
-              <div className="flex items-center gap-1 text-[11px] text-emerald-100">
-                <TrendingUp className="h-3.5 w-3.5" />
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-3.5">
+            <div className="rounded-2xl bg-[var(--surface-muted)]/70 p-2.5">
+              <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)]">
+                <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
                 รายรับ
               </div>
-              <p className="mt-0.5 truncate text-sm font-bold">{formatTHB(totals.income)}</p>
+              <p className="mt-0.5 truncate text-sm font-bold text-emerald-500">
+                {formatTHB(totals.income)}
+              </p>
             </div>
-            <div className="rounded-2xl bg-white/15 p-2.5 backdrop-blur-sm">
-              <div className="flex items-center gap-1 text-[11px] text-emerald-100">
-                <TrendingDown className="h-3.5 w-3.5" />
+            <div className="rounded-2xl bg-[var(--surface-muted)]/70 p-2.5">
+              <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)]">
+                <TrendingDown className="h-3.5 w-3.5 text-rose-500" />
                 รายจ่าย
               </div>
-              <p className="mt-0.5 truncate text-sm font-bold">{formatTHB(totals.expense)}</p>
+              <p className="mt-0.5 truncate text-sm font-bold text-rose-500">
+                {formatTHB(totals.expense)}
+              </p>
             </div>
-            <div className="rounded-2xl bg-white/15 p-2.5 backdrop-blur-sm">
-              <div className="flex items-center gap-1 text-[11px] text-emerald-100">
-                <Scale className="h-3.5 w-3.5" />
+            <div className="rounded-2xl bg-[var(--surface-muted)]/70 p-2.5">
+              <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)]">
+                <Scale className="h-3.5 w-3.5 text-pink-500" />
                 สุทธิ
               </div>
-              <p className="mt-0.5 truncate text-sm font-bold">{formatTHB(totals.net, true)}</p>
+              <p
+                className={cn(
+                  'mt-0.5 truncate text-sm font-bold',
+                  totals.net >= 0 ? 'text-emerald-500' : 'text-rose-500'
+                )}
+              >
+                {formatTHB(totals.net, true)}
+              </p>
             </div>
           </div>
         </div>

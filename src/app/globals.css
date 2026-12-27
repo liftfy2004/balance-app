@@ -3,21 +3,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f4f4f5;
+  --bg: #f8f5f8;
   --surface: #ffffff;
-  --surface-muted: #f4f4f5;
-  --border: #e4e4e7;
-  --text: #18181b;
-  --text-muted: #71717a;
+  --surface-muted: #f4eef3;
+  --border: #eee3ec;
+  --text: #272029;
+  --text-muted: #847486;
+  --accent: #ec5b93;
+  --accent-soft: #fde8f1;
 }
 
 .dark {
-  --bg: #09090b;
-  --surface: #18181b;
-  --surface-muted: #27272a;
-  --border: #27272a;
+  --bg: #0f0c11;
+  --surface: #1b151e;
+  --surface-muted: #29202e;
+  --border: #322638;
   --text: #fafafa;
-  --text-muted: #a1a1aa;
+  --text-muted: #b0a1b5;
+  --accent: #f472b6;
+  --accent-soft: rgba(244, 114, 182, 0.16);
 }
 
 html,
@@ -37,13 +41,28 @@ body {
   padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Clean custom scrollbar */
+.pink-header {
+  background: linear-gradient(160deg, #f472a7 0%, #e9538c 55%, #f06299 100%);
+}
+
+.dark .pink-header {
+  background: linear-gradient(160deg, #5c1f3d 0%, #3d152a 60%, #2b1020 100%);
+}
+
+.soft-card {
+  box-shadow: 0 8px 28px -12px rgba(233, 83, 140, 0.16), 0 2px 8px -2px rgba(24, 24, 27, 0.05);
+}
+
+.dark .soft-card {
+  box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.35);
+  background: rgba(236, 91, 147, 0.3);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-track {

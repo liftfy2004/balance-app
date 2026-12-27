@@ -51,41 +51,54 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.0-flash';
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const primaryModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+    const candidateModels = Array.from(
+      new Set([primaryModel, 'gemini-2.5-flash', 'gemini-flash-latest'])
+    );
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: SYSTEM_PROMPT },
-              {
-                inline_data: {
-                  mime_type: mimeType,
-                  data: imageBase64,
-                },
+    const requestBody = JSON.stringify({
+      contents: [
+        {
+          parts: [
+            { text: SYSTEM_PROMPT },
+            {
+              inline_data: {
+                mime_type: mimeType,
+                data: imageBase64,
               },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
+            },
+          ],
         },
-      }),
+      ],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+      },
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error('Gemini API error:', response.status, errText);
+    let response: Response | null = null;
+    let lastErrText = '';
+    for (const model of candidateModels) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: requestBody,
+      });
+
+      if (response.ok) break;
+      lastErrText = await response.text();
+      console.error(`Gemini API error (${model}):`, response.status, lastErrText);
+      if (response.status !== 404 && response.status !== 429) break;
+    }
+
+    if (!response || !response.ok) {
       return NextResponse.json(
         {
-          error: `Gemini API ตอบกลับผิดพลาด (${response.status}) กรุณาตรวจสอบ API Key หรือรูปภาพ`,
+          error: `Gemini API ตอบกลับผิดพลาด (${response?.status ?? 'unknown'}) กรุณาตรวจสอบ API Key หรือรูปภาพ`,
         },
         { status: 502 }
       );
