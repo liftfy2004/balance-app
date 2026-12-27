@@ -3,25 +3,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f8f5f8;
+  --bg: #f4f6f5;
   --surface: #ffffff;
-  --surface-muted: #f4eef3;
-  --border: #eee3ec;
-  --text: #272029;
-  --text-muted: #847486;
-  --accent: #ec5b93;
-  --accent-soft: #fde8f1;
+  --surface-muted: #f0f4f2;
+  --border: #e2e8e5;
+  --text: #18201c;
+  --text-muted: #66756e;
+  --accent: #10b981;
+  --accent-soft: #d1fae5;
 }
 
 .dark {
-  --bg: #0f0c11;
-  --surface: #1b151e;
-  --surface-muted: #29202e;
-  --border: #322638;
+  --bg: #090d0b;
+  --surface: #121a16;
+  --surface-muted: #1b2621;
+  --border: #24332c;
   --text: #fafafa;
-  --text-muted: #b0a1b5;
-  --accent: #f472b6;
-  --accent-soft: rgba(244, 114, 182, 0.16);
+  --text-muted: #9eb0a7;
+  --accent: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.16);
 }
 
 html,
@@ -34,7 +34,7 @@ body {
 }
 
 .safe-bottom {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .safe-top {
@@ -42,15 +42,15 @@ body {
 }
 
 .pink-header {
-  background: linear-gradient(160deg, #f472a7 0%, #e9538c 55%, #f06299 100%);
+  background: linear-gradient(160deg, #10b981 0%, #059669 60%, #047857 100%);
 }
 
 .dark .pink-header {
-  background: linear-gradient(160deg, #5c1f3d 0%, #3d152a 60%, #2b1020 100%);
+  background: linear-gradient(160deg, #065f46 0%, #064e3b 60%, #022c22 100%);
 }
 
 .soft-card {
-  box-shadow: 0 8px 28px -12px rgba(233, 83, 140, 0.16), 0 2px 8px -2px rgba(24, 24, 27, 0.05);
+  box-shadow: 0 8px 28px -12px rgba(16, 185, 129, 0.14), 0 2px 8px -2px rgba(24, 24, 27, 0.05);
 }
 
 .dark .soft-card {
@@ -62,7 +62,7 @@ body {
   height: 5px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(236, 91, 147, 0.3);
+  background: rgba(16, 185, 129, 0.3);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-track {

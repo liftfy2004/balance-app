@@ -32,6 +32,7 @@ import { AppShell } from '@/components/AppShell';
 import { useData } from '@/components/DataProvider';
 import { useToast } from '@/components/Toast';
 import { createClient } from '@/lib/supabase/client';
+import { seedDefaultCategoriesForUser } from '@/lib/seed';
 import { cn } from '@/lib/format';
 import {
   COLOR_PALETTE,
@@ -403,35 +404,64 @@ export default function CategoriesPage() {
           items={list.map((c) => c.id)}
           strategy={verticalListSortingStrategy}
         >
-          <div className="space-y-2">
-            {list.map((cat, idx) => (
-              <SortableCategoryRow
-                key={cat.id}
-                cat={cat}
-                subs={subcategories.filter((s) => s.category_id === cat.id)}
-                index={idx}
-                total={list.length}
-                expanded={expandedId === cat.id}
-                onToggleExpand={() =>
-                  setExpandedId(expandedId === cat.id ? null : cat.id)
-                }
-                onMove={(dir) => handleMove(idx, dir)}
-                onEdit={() => openEdit(cat)}
-                onDelete={() => handleDeleteCategory(cat)}
-                onAddSub={(subName) => handleAddSub(cat.id, subName)}
-                onDeleteSub={handleDeleteSub}
-              />
-            ))}
-          </div>
+          {list.length === 0 ? (
+            <div className="soft-card rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center">
+              <p className="text-sm font-medium text-[var(--text-muted)]">
+                ยังไม่มีหมวดหมู่ในแท็บนี้
+              </p>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!user) return;
+                  try {
+                    await seedDefaultCategoriesForUser(user.id);
+                    await refreshAll();
+                    showToast('เพิ่มหมวดหมู่เริ่มต้น 64 หมวดพร้อมไอคอนแล้ว');
+                  } catch (err: unknown) {
+                    const msg =
+                      err && typeof err === 'object' && 'message' in err
+                        ? String((err as { message: unknown }).message)
+                        : 'ไม่ทราบสาเหตุ';
+                    showToast(`เพิ่มหมวดหมู่ไม่สำเร็จ: ${msg}`, 'error');
+                  }
+                }}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600"
+              >
+                <Plus className="h-4 w-4" />
+                โหลดหมวดหมู่เริ่มต้น 64 หมวดพร้อมไอคอน
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {list.map((cat, idx) => (
+                <SortableCategoryRow
+                  key={cat.id}
+                  cat={cat}
+                  subs={subcategories.filter((s) => s.category_id === cat.id)}
+                  index={idx}
+                  total={list.length}
+                  expanded={expandedId === cat.id}
+                  onToggleExpand={() =>
+                    setExpandedId(expandedId === cat.id ? null : cat.id)
+                  }
+                  onMove={(dir) => handleMove(idx, dir)}
+                  onEdit={() => openEdit(cat)}
+                  onDelete={() => handleDeleteCategory(cat)}
+                  onAddSub={(subName) => handleAddSub(cat.id, subName)}
+                  onDeleteSub={handleDeleteSub}
+                />
+              ))}
+            </div>
+          )}
         </SortableContext>
       </DndContext>
 
       {/* Add/Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <form
             onSubmit={handleSaveCategory}
-            className="w-full max-w-md rounded-t-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl sm:rounded-3xl"
+            className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-bold">

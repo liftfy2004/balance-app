@@ -294,7 +294,7 @@ export default function DashboardPage() {
           </button>
           <button
             onClick={() => setTxModalOpen(true)}
-            className="flex h-9 items-center gap-1 rounded-full bg-white px-3.5 text-xs font-bold text-[#e9538c] shadow-sm transition active:scale-95"
+            className="flex h-9 items-center gap-1 rounded-full bg-white px-3.5 text-xs font-bold text-emerald-700 shadow-sm transition active:scale-95"
           >
             <Plus className="h-4 w-4" />
             <span>จด</span>
