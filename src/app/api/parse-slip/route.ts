@@ -53,7 +53,13 @@ export async function POST(req: NextRequest) {
 
     const primaryModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
     const candidateModels = Array.from(
-      new Set([primaryModel, 'gemini-2.5-flash', 'gemini-flash-latest'])
+      new Set([
+        primaryModel,
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-flash-latest',
+        'gemini-flash-lite-latest',
+      ])
     );
 
     const requestBody = JSON.stringify({
@@ -92,7 +98,8 @@ export async function POST(req: NextRequest) {
       if (response.ok) break;
       lastErrText = await response.text();
       console.error(`Gemini API error (${model}):`, response.status, lastErrText);
-      if (response.status !== 404 && response.status !== 429) break;
+      const retryable = [404, 429, 500, 502, 503, 504].includes(response.status);
+      if (!retryable) break;
     }
 
     if (!response || !response.ok) {
