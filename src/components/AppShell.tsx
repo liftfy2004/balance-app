@@ -115,7 +115,7 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-4xl px-4 py-4">{children}</main>
+      <main className="mx-auto max-w-4xl px-4 py-4">{children}</main>
 
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-xl">
         <div className="mx-auto grid max-w-4xl grid-cols-5 items-end px-2 pt-1.5">

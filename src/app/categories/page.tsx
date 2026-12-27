@@ -29,6 +29,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { EmojiPicker } from '@/components/EmojiPicker';
 import { useData } from '@/components/DataProvider';
 import { useToast } from '@/components/Toast';
 import { createClient } from '@/lib/supabase/client';
@@ -496,6 +497,11 @@ export default function CategoriesPage() {
                     className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs text-[var(--text-muted)]">เลือกไอคอน</label>
+                <EmojiPicker value={icon} onChange={setIcon} />
               </div>
 
               <div>

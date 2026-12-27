@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { X, Check, Trash2, Delete, Loader2 } from 'lucide-react';
+import { X, Check, Trash2, Delete, Loader2, Plus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useData } from './DataProvider';
 import { useToast } from './Toast';
+import { EmojiPicker } from './EmojiPicker';
 import { cn, toLocalDateInput, toLocalTimeInput } from '@/lib/format';
-import type { Transaction, TransactionType } from '@/lib/types';
+import { COLOR_PALETTE, type Transaction, type TransactionType } from '@/lib/types';
 
 interface TransactionModalProps {
   open: boolean;
@@ -79,6 +80,11 @@ export function TransactionModal({
   const [time, setTime] = useState(toLocalTimeInput(new Date()));
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const [addCatOpen, setAddCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatIcon, setNewCatIcon] = useState('🏷️');
+  const [newCatColor, setNewCatColor] = useState(COLOR_PALETTE[0]);
+  const [addingCat, setAddingCat] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -396,6 +402,25 @@ export function TransactionModal({
                   </button>
                 );
               })}
+
+              {/* Quick + เพิ่มหมวด button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setNewCatName('');
+                  setNewCatIcon(type === 'income' ? '💰' : '🏷️');
+                  setNewCatColor(COLOR_PALETTE[Math.floor(Math.random() * COLOR_PALETTE.length)]);
+                  setAddCatOpen(true);
+                }}
+                className="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-emerald-500/50 bg-emerald-500/5 p-2.5 text-center transition hover:bg-emerald-500/10 active:scale-95"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  <Plus className="h-5 w-5" />
+                </span>
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  เพิ่มหมวด
+                </span>
+              </button>
             </div>
           </div>
         )}
@@ -486,6 +511,103 @@ export function TransactionModal({
           )}
         </div>
       </div>
+
+      {/* Quick Add Category Modal */}
+      {addCatOpen && type !== 'transfer' && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-base font-bold">
+                เพิ่มหมวด{type === 'income' ? 'รายรับ' : 'รายจ่าย'}ใหม่
+              </h3>
+              <button
+                type="button"
+                onClick={() => setAddCatOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="grid grid-cols-[64px_1fr] gap-2.5">
+                <input
+                  value={newCatIcon}
+                  onChange={(e) => setNewCatIcon(e.target.value)}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] py-2 text-center text-xl outline-none"
+                />
+                <input
+                  value={newCatName}
+                  onChange={(e) => setNewCatName(e.target.value)}
+                  placeholder="ชื่อหมวดหมู่..."
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <p className="mb-1 text-xs text-[var(--text-muted)]">เลือกไอคอน</p>
+                <EmojiPicker value={newCatIcon} onChange={setNewCatIcon} />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {COLOR_PALETTE.slice(0, 14).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setNewCatColor(c)}
+                    className={cn(
+                      'h-6 w-6 rounded-full',
+                      newCatColor === c && 'scale-110 ring-2 ring-offset-2 ring-offset-[var(--surface)]'
+                    )}
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={addingCat || !newCatName.trim()}
+              onClick={async () => {
+                if (!user || !newCatName.trim()) return;
+                setAddingCat(true);
+                try {
+                  const supabase = createClient();
+                  const { data, error } = await supabase
+                    .from('categories')
+                    .insert({
+                      user_id: user.id,
+                      name: newCatName.trim(),
+                      type,
+                      icon: newCatIcon.trim() || '📌',
+                      color: newCatColor,
+                      sort_order: visibleCategories.length,
+                    })
+                    .select('id')
+                    .single();
+                  if (error) throw error;
+                  await refreshAll();
+                  if (data?.id) setCategoryId(data.id);
+                  setAddCatOpen(false);
+                  showToast('เพิ่มหมวดหมู่ใหม่แล้ว');
+                } catch (err: unknown) {
+                  const msg =
+                    err && typeof err === 'object' && 'message' in err
+                      ? String((err as { message: unknown }).message)
+                      : 'ไม่ทราบสาเหตุ';
+                  showToast(`เพิ่มหมวดหมู่ไม่สำเร็จ: ${msg}`, 'error');
+                } finally {
+                  setAddingCat(false);
+                }
+              }}
+              className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {addingCat && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>บันทึกและเลือกหมวดนี้</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

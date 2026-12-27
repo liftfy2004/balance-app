@@ -7,11 +7,13 @@ import {
   Download,
   ArrowLeftRight,
   ScanLine,
+  Trash2,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { TransactionModal } from '@/components/TransactionModal';
 import { useData } from '@/components/DataProvider';
 import { useToast } from '@/components/Toast';
+import { createClient } from '@/lib/supabase/client';
 import { exportTransactionsToExcel } from '@/lib/excel';
 import {
   cn,
@@ -22,8 +24,26 @@ import {
 import type { Transaction, TransactionType } from '@/lib/types';
 
 export default function TransactionsPage() {
-  const { accounts, categories, subcategories, transactions, customGroups } = useData();
+  const { user, accounts, categories, subcategories, transactions, customGroups, refreshAll } = useData();
   const { showToast } = useToast();
+
+  const handleQuickDelete = async (e: React.MouseEvent, tx: Transaction) => {
+    e.stopPropagation();
+    if (!user) return;
+    if (!confirm('ต้องการลบรายการนี้ใช่ไหม?')) return;
+    const supabase = createClient();
+    const { error } = await supabase
+      .from('transactions')
+      .delete()
+      .eq('id', tx.id)
+      .eq('user_id', user.id);
+    if (error) {
+      showToast('ลบรายการไม่สำเร็จ', 'error');
+      return;
+    }
+    showToast('ลบรายการเรียบร้อย');
+    await refreshAll();
+  };
 
   const [query, setQuery] = useState('');
   const [accountFilter, setAccountFilter] = useState('all');
@@ -246,7 +266,7 @@ export default function TransactionsPage() {
                           </p>
                         </div>
 
-                        <div className="shrink-0 text-right">
+                        <div className="flex shrink-0 items-center gap-2 text-right">
                           <p
                             className={cn(
                               'text-sm font-bold',
@@ -260,6 +280,15 @@ export default function TransactionsPage() {
                             {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
                             {formatTHB(Number(tx.amount))}
                           </p>
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            aria-label="ลบรายการ"
+                            onClick={(e) => handleQuickDelete(e, tx)}
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-rose-500/10 hover:text-rose-500"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </span>
                         </div>
                       </button>
                     );
